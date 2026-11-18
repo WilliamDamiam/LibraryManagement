@@ -1,0 +1,22 @@
+@{ ViewData["Title"] = "Cuốn sách"; }
+<div class="titlebar"><h1>Cuốn sách</h1><button class="btn btn-primary" id="add">+ Thêm cuốn sách</button></div>
+<section class="panel">
+    <div class="panel-head"><h2>Danh sách cuốn sách <span class="count" id="count"></span></h2>
+    <input id="search" type="search" class="form-control" aria-label="Tìm kiếm" placeholder="Tìm theo mã cuốn, tên đầu sách"></div>
+    <div class="table-responsive"><table class="table"><thead><tr><th scope="col">Mã cuốn</th><th scope="col">Đầu sách</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<dialog id="editor" aria-labelledby="formTitle">
+    <form id="entry">
+        <div class="dialog-head"><h2 id="formTitle">Thêm cuốn sách</h2><button type="button" class="btn-close" aria-label="Đóng" data-close></button></div>
+        <div class="dialog-content">
+            <div id="formNotice" role="alert" hidden></div>
+            <div class="mb-3"><label class="form-label" for="maDauSach">Đầu sách</label><select class="form-select" id="maDauSach" required></select></div>
+            <div class="mb-3"><label class="form-label" for="trangThai">Trạng thái</label><select class="form-select" id="trangThai" required></select></div>
+        </div>
+        <div class="dialog-foot"><button type="button" class="btn btn-light" data-close>Hủy</button><button class="btn btn-primary" type="submit">Lưu</button></div>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/CuonSach.js" asp-append-version="true"></script>
+}

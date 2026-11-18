@@ -1,0 +1,19 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# .NET Build
+**/bin/
+**/obj/
+
+# Thông tin nhạy cảm
+.env
+.env.*
+**/secrets.json
+**/appsettings.Development.json
+**/appsettings.Production.json
+
+# File tạm
+*.log
+*.bak

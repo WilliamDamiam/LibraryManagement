@@ -1,0 +1,23 @@
+@{ ViewData["Title"] = "Tổng quan"; }
+<div class="dashboard-heading">
+    <h1>Tổng quan thư viện</h1>
+    <div class="shelf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<div class="metrics">
+    <div class="metric"><span class="metric-symbol"><svg class="icon" aria-hidden="true"><use href="#icon-DauSach"></use></svg></span><span>Cuốn còn</span><strong id="soCuonCon">—</strong></div>
+    <div class="metric"><span class="metric-symbol"><svg class="icon" aria-hidden="true"><use href="#icon-PhieuMuon"></use></svg></span><span>Đang mượn</span><strong id="soCuonDangMuon">—</strong></div>
+    <div class="metric"><span class="metric-symbol"><svg class="icon" aria-hidden="true"><use href="#icon-Clock"></use></svg></span><span>Cuốn quá hạn</span><strong id="soCuonQuaHan">—</strong></div>
+    <div class="metric"><span class="metric-symbol"><svg class="icon" aria-hidden="true"><use href="#icon-Wallet"></use></svg></span><span>Tổng tiền phạt</span><strong id="tongTienPhat">—</strong></div>
+</div>
+<div class="totals panel">
+    <span>Thể loại<strong id="tongTheLoai">—</strong></span>
+    <span>Tác giả<strong id="tongTacGia">—</strong></span>
+    <span>Đầu sách<strong id="tongDauSach">—</strong></span>
+    <span>Cuốn sách<strong id="tongCuonSach">—</strong></span>
+    <span>Độc giả<strong id="tongDocGia">—</strong></span>
+    <span>Phiếu mượn<strong id="tongPhieuMuon">—</strong></span>
+</div>
+<section class="panel"><div class="panel-head"><h2>Sách đang quá hạn</h2></div><div class="table-responsive"><table class="table"><thead><tr><th scope="col">Mã phiếu</th><th scope="col">Độc giả</th><th scope="col">Mã cuốn</th><th scope="col">Đầu sách</th><th scope="col">Hạn trả</th><th scope="col">Số ngày trễ</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+@section Scripts {
+    <script src="~/js/Home.js" asp-append-version="true"></script>
+}

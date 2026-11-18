@@ -1,0 +1,21 @@
+@{ ViewData["Title"] = "Tác giả"; }
+<div class="titlebar"><h1>Tác giả</h1><button class="btn btn-primary" id="add">+ Thêm tác giả</button></div>
+<section class="panel">
+    <div class="panel-head"><h2>Danh sách tác giả <span class="count" id="count"></span></h2>
+    <input id="search" type="search" class="form-control" aria-label="Tìm kiếm" placeholder="Tìm theo tên tác giả"></div>
+    <div class="table-responsive"><table class="table"><thead><tr><th scope="col">Mã</th><th scope="col">Tên tác giả</th><th scope="col">Thao tác</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<dialog id="editor" aria-labelledby="formTitle">
+    <form id="entry">
+        <div class="dialog-head"><h2 id="formTitle">Thêm tác giả</h2><button type="button" class="btn-close" aria-label="Đóng" data-close></button></div>
+        <div class="dialog-content">
+            <div id="formNotice" role="alert" hidden></div>
+            <div class="mb-3"><label class="form-label" for="tenTacGia">Tên tác giả</label><input class="form-control" type="text" id="tenTacGia" required maxlength="100"></div>
+        </div>
+        <div class="dialog-foot"><button type="button" class="btn btn-light" data-close>Hủy</button><button class="btn btn-primary" type="submit">Lưu</button></div>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/DanhMuc.js" asp-append-version="true"></script>
+}

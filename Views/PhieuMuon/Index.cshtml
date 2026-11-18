@@ -1,0 +1,25 @@
+@{ ViewData["Title"] = "Mượn / Trả"; }
+<div class="titlebar"><h1>Mượn / Trả</h1><button class="btn btn-primary" id="add">+ Lập phiếu mượn</button></div>
+<section class="panel">
+    <div class="panel-head"><h2>Danh sách phiếu mượn <span class="count" id="count"></span></h2>
+    <input id="search" type="search" class="form-control" aria-label="Tìm kiếm" placeholder="Tìm theo mã phiếu, tên độc giả"></div>
+    <div class="table-responsive"><table class="table"><thead><tr><th scope="col">Mã phiếu</th><th scope="col">Độc giả</th><th scope="col">Ngày mượn</th><th scope="col">Hạn trả</th><th scope="col">Đã trả</th><th scope="col">Thao tác</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<dialog id="editor" aria-labelledby="formTitle">
+    <form id="entry">
+        <div class="dialog-head"><h2 id="formTitle">Lập phiếu mượn</h2><button type="button" class="btn-close" aria-label="Đóng" data-close></button></div>
+        <div class="dialog-content">
+            <div id="formNotice" role="alert" hidden></div>
+            <div class="mb-3"><label class="form-label" for="maDocGia">Độc giả</label><select class="form-select" id="maDocGia" required></select></div>
+            <div class="mb-3"><label class="form-label" for="maCuonSach">Cuốn sách</label><select class="form-select" id="maCuonSach" required multiple size="8"></select><small class="text-muted">Giữ Ctrl hoặc ⌘ để chọn nhiều mục trên máy tính.</small></div>
+        </div>
+        <div class="dialog-foot"><button type="button" class="btn btn-light" data-close>Hủy</button><button class="btn btn-primary" type="submit">Lưu</button></div>
+    </form>
+</dialog>
+<dialog id="detail" class="wide" aria-labelledby="detailTitle">
+    <div class="dialog-head"><h2 id="detailTitle">Chi tiết</h2><button type="button" class="btn-close" aria-label="Đóng" data-close></button></div>
+    <div class="dialog-content"><div id="detailNotice" role="status" hidden></div><div id="detailBody"></div></div>
+</dialog>
+@section Scripts {
+    <script src="~/js/PhieuMuon.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,25 @@
+@{ ViewData["Title"] = "Độc giả"; }
+<div class="titlebar"><h1>Độc giả</h1><button class="btn btn-primary" id="add">+ Thêm độc giả</button></div>
+<section class="panel">
+    <div class="panel-head"><h2>Danh sách độc giả <span class="count" id="count"></span></h2>
+    <input id="search" type="search" class="form-control" aria-label="Tìm kiếm" placeholder="Tìm theo họ tên, điện thoại, email"></div>
+    <div class="table-responsive"><table class="table"><thead><tr><th scope="col">Mã</th><th scope="col">Họ tên</th><th scope="col">Điện thoại</th><th scope="col">Email</th><th scope="col">Địa chỉ</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+<dialog id="editor" aria-labelledby="formTitle">
+    <form id="entry">
+        <div class="dialog-head"><h2 id="formTitle">Thêm độc giả</h2><button type="button" class="btn-close" aria-label="Đóng" data-close></button></div>
+        <div class="dialog-content">
+            <div id="formNotice" role="alert" hidden></div>
+            <div class="mb-3"><label class="form-label" for="hoTen">Họ tên</label><input class="form-control" type="text" id="hoTen" required maxlength="100"></div>
+            <div class="mb-3"><label class="form-label" for="soDienThoai">Số điện thoại</label><input class="form-control" type="tel" id="soDienThoai" maxlength="15"></div>
+            <div class="mb-3"><label class="form-label" for="diaChi">Địa chỉ</label><input class="form-control" type="text" id="diaChi" maxlength="200"></div>
+            <div class="mb-3"><label class="form-label" for="email">Email</label><input class="form-control" type="email" id="email" maxlength="150"></div>
+            <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="dangHoatDong" checked><label class="form-check-label" for="dangHoatDong">Đang hoạt động</label></div>
+        </div>
+        <div class="dialog-foot"><button type="button" class="btn btn-light" data-close>Hủy</button><button class="btn btn-primary" type="submit">Lưu</button></div>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/DocGia.js" asp-append-version="true"></script>
+}

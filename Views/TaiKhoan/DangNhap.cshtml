@@ -1,0 +1,78 @@
+﻿@model LibraryManagement.DTOs.DangNhapRequest
+
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+
+                    <h3 class="text-center mb-4">
+                        Đăng nhập thư viện
+                    </h3>
+
+                    @if (TempData["ThongBao"] != null)
+                    {
+                        <div class="alert alert-success">
+                            @TempData["ThongBao"]
+                        </div>
+                    }
+
+                    <form asp-controller="TaiKhoan"
+                          asp-action="DangNhap"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="returnUrl"
+                               value="@ViewData["ReturnUrl"]" />
+
+                        <div asp-validation-summary="All"
+                             class="text-danger mb-3"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="TenDangNhap"
+                                   class="form-label">
+                                Tên đăng nhập
+                            </label>
+
+                            <input asp-for="TenDangNhap"
+                                   class="form-control"
+                                   autocomplete="username" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="MatKhau"
+                                   class="form-label">
+                                Mật khẩu
+                            </label>
+
+                            <input asp-for="MatKhau"
+                                   type="password"
+                                   class="form-control"
+                                   autocomplete="current-password" />
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            Đăng nhập
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        Chưa có tài khoản?
+                        <a asp-controller="TaiKhoan"
+                           asp-action="DangKy">
+                            Đăng ký ngay
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

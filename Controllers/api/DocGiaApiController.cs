@@ -1,4 +1,5 @@
 using LibraryManagement.DTOs;
+using LibraryManagement.Models;
 using LibraryManagement.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -21,7 +22,8 @@ namespace LibraryManagement.Controllers.Api
         public async Task<IActionResult> GetAll()
         {
             var danhSach = await _service.LayDanhSachAsync();
-            return Ok(danhSach);
+            bool xemThongTinLienHe = User.IsInRole("Admin");
+            return Ok(danhSach.Select(d => TaoPhanHoi(d, xemThongTinLienHe)).ToList());
         }
 
         // GET: api/docgia/1
@@ -33,7 +35,7 @@ namespace LibraryManagement.Controllers.Api
             if (docGia == null)
                 return NotFound("Không tìm thấy độc giả!");
 
-            return Ok(docGia);
+            return Ok(TaoPhanHoi(docGia, User.IsInRole("Admin")));
         }
 
         // POST: api/docgia
@@ -54,7 +56,7 @@ namespace LibraryManagement.Controllers.Api
             return CreatedAtAction(
                 nameof(GetById),
                 new { id = docGia.MaDocGia },
-                docGia
+                TaoPhanHoi(docGia, User.IsInRole("Admin"))
             );
         }
 
@@ -80,7 +82,11 @@ namespace LibraryManagement.Controllers.Api
                 return Conflict(
                     "Độc giả đang mượn sách, không thể ngừng hoạt động!");
 
-            return Ok(await _service.LayTheoMaAsync(id));
+            var docGia = await _service.LayTheoMaAsync(id);
+            if (docGia == null)
+                return NotFound("Không tìm thấy độc giả!");
+
+            return Ok(TaoPhanHoi(docGia, User.IsInRole("Admin")));
         }
 
         // DELETE: api/docgia/1
@@ -97,6 +103,19 @@ namespace LibraryManagement.Controllers.Api
                     "Độc giả đã có lịch sử mượn sách, không thể xóa!");
 
             return NoContent();
+        }
+
+        private static DocGiaResponse TaoPhanHoi(DocGia docGia, bool xemThongTinLienHe)
+        {
+            return new DocGiaResponse
+            {
+                MaDocGia = docGia.MaDocGia,
+                HoTen = docGia.HoTen,
+                DangHoatDong = docGia.DangHoatDong,
+                SoDienThoai = xemThongTinLienHe ? docGia.SoDienThoai : null,
+                DiaChi = xemThongTinLienHe ? docGia.DiaChi : null,
+                Email = xemThongTinLienHe ? docGia.Email : null
+            };
         }
     }
 }

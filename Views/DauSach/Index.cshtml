@@ -1,4 +1,8 @@
-@{ ViewData["Title"] = "Đầu sách"; }
+@using LibraryManagement.Services
+@{
+    ViewData["Title"] = "Đầu sách";
+    var namToiDa = Math.Min(2100, NgayThuVien.HomNay().Year);
+}
 <div class="titlebar"><h1>Đầu sách</h1><button class="btn btn-primary" id="add">+ Thêm đầu sách</button></div>
 <section class="panel">
     <div class="panel-head"><h2>Danh sách đầu sách <span class="count" id="count"></span></h2>
@@ -13,7 +17,7 @@
             <div class="mb-3"><label class="form-label" for="tenDauSach">Tên đầu sách</label><input class="form-control" type="text" id="tenDauSach" required maxlength="200"></div>
             <div class="mb-3"><label class="form-label" for="maTheLoai">Thể loại</label><select class="form-select" id="maTheLoai" required></select></div>
             <div class="mb-3"><label class="form-label" for="maTacGia">Tác giả</label><select class="form-select" id="maTacGia" required multiple size="4"></select><small class="text-muted">Giữ Ctrl hoặc ⌘ để chọn nhiều mục trên máy tính.</small></div>
-            <div class="mb-3"><label class="form-label" for="namXuatBan">Năm xuất bản</label><input class="form-control" type="number" id="namXuatBan" min="1400" max="@DateTime.Today.Year"></div>
+            <div class="mb-3"><label class="form-label" for="namXuatBan">Năm xuất bản</label><input class="form-control" type="number" id="namXuatBan" min="1400" max="@namToiDa"></div>
             <div class="mb-3"><label class="form-label" for="isbn">ISBN</label><input class="form-control" type="text" id="isbn" maxlength="20"></div>
             <div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="dangSuDung" checked><label class="form-check-label" for="dangSuDung">Đang sử dụng</label></div>
         </div>

@@ -30,4 +30,21 @@ namespace LibraryManagement.DTOs
         public DateTime HanTra { get; set; }
         public int SoNgayQuaHan { get; set; }
     }
+
+    public class SachMuonNhieuResponse
+    {
+        public int MaDauSach { get; set; }
+        public string TenDauSach { get; set; } = string.Empty;
+        public int SoLuotMuon { get; set; }
+    }
+
+    public class ThongKeTheoThangResponse
+    {
+        public int Thang { get; set; }
+        public int Nam { get; set; }
+        public int SoPhieuMuon { get; set; }
+        public int SoCuonMuon { get; set; }
+        public int SoCuonTra { get; set; }
+        public decimal TongTienPhat { get; set; }
+    }
 }

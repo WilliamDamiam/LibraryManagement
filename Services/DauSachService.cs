@@ -94,10 +94,9 @@ namespace LibraryManagement.Services
             if (!coTheLoai)
                 return "Mã thể loại không tồn tại!";
 
-            if (request.NamXuatBan.HasValue &&
-                (request.NamXuatBan.Value < 1 ||
-                 request.NamXuatBan.Value > DateTime.Now.Year))
-                return "Năm xuất bản không hợp lệ!";
+            int namToiDa = Math.Min(2100, NgayThuVien.HomNay().Year);
+            if (request.NamXuatBan is ushort nam && (nam < 1400 || nam > namToiDa))
+                return $"Năm xuất bản phải từ 1400 đến {namToiDa}!";
 
             string? isbn = request.ISBN?.Trim();
 

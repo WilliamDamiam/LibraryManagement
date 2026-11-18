@@ -25,6 +25,9 @@ namespace LibraryManagement.Services
             string tenDangNhap = request.TenDangNhap.Trim();
             string email = request.Email.Trim();
 
+            if (tenDangNhap.Length < 3)
+                return (false, "Tên đăng nhập phải có ít nhất 3 ký tự!");
+
             bool trungTen = await _context.TaiKhoan
                 .AnyAsync(x => x.TenDangNhap == tenDangNhap);
 
@@ -78,6 +81,14 @@ namespace LibraryManagement.Services
                 return null;
 
             return taiKhoan;
+        }
+
+        public Task<string?> LayVaiTroDangHoatDongAsync(int maTaiKhoan)
+        {
+            return _context.TaiKhoan.AsNoTracking()
+                .Where(t => t.MaTaiKhoan == maTaiKhoan && t.DangHoatDong)
+                .Select(t => t.VaiTro)
+                .FirstOrDefaultAsync();
         }
     }
 }

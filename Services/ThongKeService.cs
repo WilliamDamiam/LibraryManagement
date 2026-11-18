@@ -16,7 +16,7 @@ namespace LibraryManagement.Services
         // 1. Thống kê tổng quan thư viện
         public async Task<ThongKeTongQuanResponse> LayTongQuanAsync()
         {
-            DateTime homNay = DateTime.Today;
+            DateTime homNay = NgayThuVien.HomNay();
 
             // Đếm số cuốn chưa trả và đã quá hạn
             int soCuonQuaHan = await (
@@ -32,6 +32,13 @@ namespace LibraryManagement.Services
             decimal tongTienPhat = await _context.ChiTietMuon
                 .SumAsync(ct => (decimal?)ct.TienPhat) ?? 0m;
 
+            int soCuonCon = await (
+                from c in _context.CuonSach
+                join d in _context.DauSach on c.MaDauSach equals d.MaDauSach
+                where c.TrangThai == "CON" && d.DangSuDung
+                select c
+            ).CountAsync();
+
             return new ThongKeTongQuanResponse
             {
                 TongTheLoai = await _context.TheLoai.CountAsync(),
@@ -41,8 +48,7 @@ namespace LibraryManagement.Services
                 TongDocGia = await _context.DocGia.CountAsync(),
                 TongPhieuMuon = await _context.PhieuMuon.CountAsync(),
 
-                SoCuonCon = await _context.CuonSach
-                    .CountAsync(c => c.TrangThai == "CON"),
+                SoCuonCon = soCuonCon,
 
                 SoCuonDangMuon = await _context.ChiTietMuon
                     .CountAsync(ct => ct.NgayTraThucTe == null),
@@ -55,7 +61,7 @@ namespace LibraryManagement.Services
         // 2. Lấy danh sách các cuốn đang quá hạn
         public async Task<List<SachQuaHanResponse>> LayQuaHanAsync()
         {
-            DateTime homNay = DateTime.Today;
+            DateTime homNay = NgayThuVien.HomNay();
 
             var danhSach = await (
                 from ct in _context.ChiTietMuon.AsNoTracking()
@@ -89,8 +95,58 @@ namespace LibraryManagement.Services
                 MaCuonSach = s.MaCuonSach,
                 TenDauSach = s.TenDauSach,
                 HanTra = s.HanTra,
-                SoNgayQuaHan = (homNay - s.HanTra.Date).Days
+                SoNgayQuaHan = NgayThuVien.TinhSoNgayTre(s.HanTra, homNay)
             }).ToList();
+        }
+
+        // Mỗi dòng chi tiết mượn được tính là một lượt mượn của đầu sách.
+        public Task<List<SachMuonNhieuResponse>> LaySachMuonNhieuAsync()
+        {
+            var truyVan =
+                from ct in _context.ChiTietMuon
+                join c in _context.CuonSach on ct.MaCuonSach equals c.MaCuonSach
+                join d in _context.DauSach on c.MaDauSach equals d.MaDauSach
+                group ct by new { d.MaDauSach, d.TenDauSach } into nhom
+                orderby nhom.Count() descending, nhom.Key.MaDauSach
+                select new SachMuonNhieuResponse
+                {
+                    MaDauSach = nhom.Key.MaDauSach,
+                    TenDauSach = nhom.Key.TenDauSach,
+                    SoLuotMuon = nhom.Count()
+                };
+
+            return truyVan.Take(5).ToListAsync();
+        }
+
+        public async Task<ThongKeTheoThangResponse> LayTheoThangAsync(int thang, int nam)
+        {
+            var dauThang = new DateTime(nam, thang, 1);
+            var cuoiThang = new DateTime(nam, thang, DateTime.DaysInMonth(nam, thang));
+
+            var phieuTrongThang = _context.PhieuMuon.Where(p =>
+                p.NgayMuon >= dauThang && p.NgayMuon <= cuoiThang);
+
+            int soCuonMuon = await (
+                from ct in _context.ChiTietMuon
+                join p in phieuTrongThang on ct.MaPhieuMuon equals p.MaPhieuMuon
+                select ct
+            ).CountAsync();
+
+            // Tính số cuốn trả và tiền phạt theo ngày trả thực tế.
+            var cuonTraTrongThang = _context.ChiTietMuon.Where(ct =>
+                ct.NgayTraThucTe.HasValue
+                && ct.NgayTraThucTe.Value >= dauThang
+                && ct.NgayTraThucTe.Value <= cuoiThang);
+
+            return new ThongKeTheoThangResponse
+            {
+                Thang = thang,
+                Nam = nam,
+                SoPhieuMuon = await phieuTrongThang.CountAsync(),
+                SoCuonMuon = soCuonMuon,
+                SoCuonTra = await cuonTraTrongThang.CountAsync(),
+                TongTienPhat = await cuonTraTrongThang.SumAsync(ct => (decimal?)ct.TienPhat) ?? 0m
+            };
         }
     }
 }

@@ -80,8 +80,8 @@ namespace LibraryManagement.Services
         // 3 = Trạng thái không hợp lệ
         public async Task<int> SuaAsync(int id, string trangThai)
         {
-            var cuonSach = await _context.CuonSach
-                .FirstOrDefaultAsync(c => c.MaCuonSach == id);
+            await using var giaoDich = await _context.Database.BeginTransactionAsync();
+            var cuonSach = await _context.KhoaCuonSachAsync(id);
 
             if (cuonSach == null)
                 return 0;
@@ -105,6 +105,7 @@ namespace LibraryManagement.Services
             cuonSach.TrangThai = trangThai;
 
             await _context.SaveChangesAsync();
+            await giaoDich.CommitAsync();
             return 1;
         }
 
@@ -114,8 +115,8 @@ namespace LibraryManagement.Services
         // 2 = Cuốn sách đã có lịch sử mượn
         public async Task<int> XoaAsync(int id)
         {
-            var cuonSach = await _context.CuonSach
-                .FirstOrDefaultAsync(c => c.MaCuonSach == id);
+            await using var giaoDich = await _context.Database.BeginTransactionAsync();
+            var cuonSach = await _context.KhoaCuonSachAsync(id);
 
             if (cuonSach == null)
                 return 0;
@@ -129,6 +130,7 @@ namespace LibraryManagement.Services
 
             _context.CuonSach.Remove(cuonSach);
             await _context.SaveChangesAsync();
+            await giaoDich.CommitAsync();
 
             return 1;
         }

@@ -100,8 +100,8 @@ namespace LibraryManagement.Services
         public async Task<int> SuaAsync(
             int id, DocGiaRequest request)
         {
-            var docGia = await _context.DocGia
-                .FirstOrDefaultAsync(d => d.MaDocGia == id);
+            await using var giaoDich = await _context.Database.BeginTransactionAsync();
+            var docGia = await _context.KhoaDocGiaAsync(id);
 
             if (docGia == null)
                 return 0;
@@ -129,6 +129,7 @@ namespace LibraryManagement.Services
             docGia.DangHoatDong = request.DangHoatDong;
 
             await _context.SaveChangesAsync();
+            await giaoDich.CommitAsync();
 
             return 1;
         }
@@ -139,8 +140,8 @@ namespace LibraryManagement.Services
         // 2 = Đã có lịch sử mượn sách
         public async Task<int> XoaAsync(int id)
         {
-            var docGia = await _context.DocGia
-                .FirstOrDefaultAsync(d => d.MaDocGia == id);
+            await using var giaoDich = await _context.Database.BeginTransactionAsync();
+            var docGia = await _context.KhoaDocGiaAsync(id);
 
             if (docGia == null)
                 return 0;
@@ -154,6 +155,7 @@ namespace LibraryManagement.Services
 
             _context.DocGia.Remove(docGia);
             await _context.SaveChangesAsync();
+            await giaoDich.CommitAsync();
 
             return 1;
         }

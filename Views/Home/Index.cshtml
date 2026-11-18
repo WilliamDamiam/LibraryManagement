@@ -1,4 +1,8 @@
-@{ ViewData["Title"] = "Tổng quan"; }
+@using LibraryManagement.Services
+@{
+    ViewData["Title"] = "Tổng quan";
+    string thangMacDinh = NgayThuVien.HomNay().ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+}
 <div class="dashboard-heading">
     <h1>Tổng quan thư viện</h1>
     <div class="shelf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -18,6 +22,50 @@
     <span>Phiếu mượn<strong id="tongPhieuMuon">—</strong></span>
 </div>
 <section class="panel"><div class="panel-head"><h2>Sách đang quá hạn</h2></div><div class="table-responsive"><table class="table"><thead><tr><th scope="col">Mã phiếu</th><th scope="col">Độc giả</th><th scope="col">Mã cuốn</th><th scope="col">Đầu sách</th><th scope="col">Hạn trả</th><th scope="col">Số ngày trễ</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+
+<section class="panel mt-3">
+    <div class="panel-head"><h2>Top 5 đầu sách mượn nhiều</h2></div>
+    <p id="muonNhieuNotice" class="mx-3" role="status" hidden></p>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Mã đầu sách</th>
+                    <th scope="col">Tên đầu sách</th>
+                    <th scope="col">Lượt mượn</th>
+                </tr>
+            </thead>
+            <tbody id="muonNhieuRows"></tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel mt-3">
+    <div class="panel-head">
+        <h2>Thống kê theo tháng</h2>
+        <form id="thongKeThangForm" class="d-flex align-items-center gap-2 flex-wrap">
+            <label for="thangThongKe">Tháng</label>
+            <input type="month" id="thangThongKe" class="form-control w-auto"
+                   value="@thangMacDinh" min="1000-01" max="9999-12" required>
+            <button id="xemThongKeThang" type="submit" class="btn btn-primary">Xem</button>
+        </form>
+    </div>
+    <p id="thongKeThangNotice" class="mx-3" role="status" hidden></p>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Tháng</th>
+                    <th scope="col">Phiếu mượn</th>
+                    <th scope="col">Cuốn đã mượn</th>
+                    <th scope="col">Cuốn đã trả</th>
+                    <th scope="col">Tiền phạt khi trả</th>
+                </tr>
+            </thead>
+            <tbody id="thongKeThangRows"></tbody>
+        </table>
+    </div>
+</section>
 @section Scripts {
     <script src="~/js/Home.js" asp-append-version="true"></script>
 }

@@ -16,6 +16,7 @@ namespace LibraryManagement.DTOs
         public string TenDauSach { get; set; } = string.Empty;
         public string TrangThai { get; set; } = string.Empty;
         public DateTime? NgayTraThucTe { get; set; }
+        public int SoNgayTre { get; set; }
         public decimal TienPhat { get; set; }
     }
 

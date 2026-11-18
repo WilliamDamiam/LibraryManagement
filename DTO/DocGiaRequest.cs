@@ -21,4 +21,14 @@ namespace LibraryManagement.DTOs
 
         public bool DangHoatDong { get; set; } = true;
     }
+
+    public class DocGiaResponse
+    {
+        public int MaDocGia { get; set; }
+        public string HoTen { get; set; } = string.Empty;
+        public string? SoDienThoai { get; set; }
+        public string? DiaChi { get; set; }
+        public string? Email { get; set; }
+        public bool DangHoatDong { get; set; }
+    }
 }

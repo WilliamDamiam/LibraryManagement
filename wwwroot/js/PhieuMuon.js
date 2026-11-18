@@ -1,11 +1,3 @@
-function daysLate(deadline, returned) {
-    // So sánh ngày lịch, bỏ phần giờ. Phiếu chưa trả dùng ngày hiện tại.
-    const today = new Date();
-    const end = returned ? Date.parse(returned.slice(0,10)) :
-        Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-    return Math.max(0, Math.round((end - Date.parse(deadline.slice(0,10))) / 86400000));
-}
-
 async function loanDetail(id, reload) {
     const loan = await api(apiPath + '/' + id);
     showDetail('Phiếu mượn #' + id);
@@ -19,7 +11,7 @@ async function loanDetail(id, reload) {
     const rows = table.createTBody();
     for (const copy of loan.danhSachCuonSach) {
         const returned = copy.ngayTraThucTe;
-        const action = returned ? '—' : button('Trả cuốn', async () => {
+        const action = returned || !canEdit ? '—' : button('Trả cuốn', async () => {
             if (!confirm('Xác nhận trả cuốn #' + copy.maCuonSach + '?')) return;
             const result = await api(apiPath + '/' + id + '/tra','POST',{ maCuonSach:copy.maCuonSach });
             await reload();
@@ -27,7 +19,7 @@ async function loanDetail(id, reload) {
             notice('Đã trả cuốn #' + copy.maCuonSach + '. Trễ ' + result.soNgayTre + ' ngày · Tiền phạt ' + money(result.tienPhat), 'success','detailNotice');
         });
         addRow(rows, [copy.maCuonSach,copy.tenDauSach,returned ? tag('Đã trả') : tag('Đang mượn','warn'),
-            dateText(returned),daysLate(loan.hanTra,returned),money(copy.tienPhat),action]);
+            dateText(returned),copy.soNgayTre,money(copy.tienPhat),action]);
     }
     wrap.append(table);
     body.append(wrap);

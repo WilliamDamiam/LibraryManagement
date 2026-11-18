@@ -2,6 +2,7 @@ using LibraryManagement.Data;
 using LibraryManagement.DTOs;
 using LibraryManagement.Models;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 
 namespace LibraryManagement.Services
 {
@@ -71,6 +72,8 @@ namespace LibraryManagement.Services
                 }
             ).ToListAsync();
 
+            DateTime homNay = NgayThuVien.HomNay();
+
             return danhSachPhieu.Select(p => new PhieuMuonResponse
             {
                 MaPhieuMuon = p.MaPhieuMuon,
@@ -87,6 +90,8 @@ namespace LibraryManagement.Services
                         TenDauSach = ct.TenDauSach,
                         TrangThai = ct.TrangThai,
                         NgayTraThucTe = ct.NgayTraThucTe,
+                        SoNgayTre = NgayThuVien.TinhSoNgayTre(
+                            p.HanTra, ct.NgayTraThucTe ?? homNay),
                         TienPhat = ct.TienPhat
                     }).ToList()
 
@@ -117,15 +122,12 @@ namespace LibraryManagement.Services
                 != request.MaCuonSach.Count)
                 return (0, 400, "Danh sách có mã cuốn sách bị trùng!");
 
-            // Bắt đầu giao dịch
+            // Đọc dữ liệu đã commit mới nhất sau khi lấy khóa độc giả và từng cuốn.
             await using var giaoDich =
-                await _context.Database.BeginTransactionAsync();
+                await _context.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
 
             // Khóa độc giả để tránh hai yêu cầu mượn cùng lúc
-            var docGia = (await _context.DocGia
-                .FromSqlInterpolated(
-                    $"SELECT * FROM `DocGia` WHERE `MaDocGia` = {request.MaDocGia} FOR UPDATE")
-                .ToListAsync()).FirstOrDefault();
+            var docGia = await _context.KhoaDocGiaAsync(request.MaDocGia);
 
             if (docGia == null)
                 return (0, 404, "Không tìm thấy độc giả!");
@@ -153,10 +155,7 @@ namespace LibraryManagement.Services
             // Khóa các cuốn sách theo thứ tự mã
             foreach (int ma in request.MaCuonSach.OrderBy(x => x))
             {
-                var cuon = (await _context.CuonSach
-                    .FromSqlInterpolated(
-                        $"SELECT * FROM `CuonSach` WHERE `MaCuonSach` = {ma} FOR UPDATE")
-                    .ToListAsync()).FirstOrDefault();
+                var cuon = await _context.KhoaCuonSachAsync(ma);
 
                 if (cuon == null)
                     return (0, 404, $"Không tìm thấy cuốn sách {ma}!");
@@ -187,7 +186,7 @@ namespace LibraryManagement.Services
             }
 
             // Lấy ngày hiện tại, không lấy giờ
-            DateTime homNay = DateTime.Today;
+            DateTime homNay = NgayThuVien.HomNay();
 
             var phieuMuon = new PhieuMuon
             {
@@ -231,9 +230,9 @@ namespace LibraryManagement.Services
                 return (400, "Mã phiếu hoặc mã cuốn không hợp lệ!",
                     null, 0, 0);
 
-            // Giao dịch đảm bảo cập nhật cùng lúc hai bảng
+            // Đọc lại chi tiết mới nhất sau khi lấy khóa cuốn sách.
             await using var giaoDich =
-                await _context.Database.BeginTransactionAsync();
+                await _context.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
 
             // Tìm phiếu mượn
             var phieu = await _context.PhieuMuon
@@ -246,10 +245,7 @@ namespace LibraryManagement.Services
                     null, 0, 0);
 
             // Khóa cuốn sách để tránh cập nhật đồng thời
-            var cuon = (await _context.CuonSach
-                .FromSqlInterpolated(
-                    $"SELECT * FROM `CuonSach` WHERE `MaCuonSach` = {maCuonSach} FOR UPDATE")
-                .ToListAsync()).FirstOrDefault();
+            var cuon = await _context.KhoaCuonSachAsync(maCuonSach);
 
             if (cuon == null)
                 return (404, "Không tìm thấy cuốn sách!",
@@ -275,12 +271,11 @@ namespace LibraryManagement.Services
                     null, 0, 0);
 
             // Lấy ngày trả thực tế
-            DateTime homNay = DateTime.Today;
+            DateTime homNay = NgayThuVien.HomNay();
 
             // Số ngày trễ = ngày trả - hạn trả
             // Nếu trả sớm hoặc đúng hạn thì bằng 0
-            int soNgayTre = Math.Max(
-                0, (homNay - phieu.HanTra.Date).Days);
+            int soNgayTre = NgayThuVien.TinhSoNgayTre(phieu.HanTra, homNay);
 
             // Mỗi ngày quá hạn phạt 5.000 đồng / cuốn
             decimal tienPhat = soNgayTre * 5000m;

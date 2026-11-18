@@ -11,6 +11,7 @@ namespace LibraryManagement.DTOs
 
         [Required(ErrorMessage = "Vui lòng nhập email!")]
         [EmailAddress(ErrorMessage = "Email không hợp lệ!")]
+        [StringLength(150, ErrorMessage = "Email tối đa 150 ký tự!")]
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Vui lòng nhập mật khẩu!")]

@@ -37,5 +37,26 @@ namespace LibraryManagement.Data
         public DbSet<ChiTietMuon> ChiTietMuon { get; set; }
 
         public DbSet<TaiKhoan> TaiKhoan { get; set; }
+
+        // Các hàm này được gọi bên trong transaction để giữ khóa đến lúc lưu xong.
+        public async Task<CuonSach?> KhoaCuonSachAsync(int maCuonSach)
+        {
+            var danhSach = await CuonSach
+                .FromSqlInterpolated(
+                    $"SELECT * FROM `CuonSach` WHERE `MaCuonSach` = {maCuonSach} FOR UPDATE")
+                .ToListAsync();
+
+            return danhSach.SingleOrDefault();
+        }
+
+        public async Task<DocGia?> KhoaDocGiaAsync(int maDocGia)
+        {
+            var danhSach = await DocGia
+                .FromSqlInterpolated(
+                    $"SELECT * FROM `DocGia` WHERE `MaDocGia` = {maDocGia} FOR UPDATE")
+                .ToListAsync();
+
+            return danhSach.SingleOrDefault();
+        }
     }
 }

@@ -1,12 +1,14 @@
 using LibraryManagement.Data;
 using LibraryManagement.Models;
 using Microsoft.EntityFrameworkCore;
+using MySql.Data.MySqlClient;
 
 namespace LibraryManagement.Services
 {
     // Tầng xử lý nghiệp vụ quản lý tác giả
     public class TacGiaService
     {
+        private const int LoiBanGhiDangDuocThamChieu = 1451;
         private readonly LibraryDbContext _context;
 
         // Nhận DbContext từ ASP.NET Core
@@ -81,7 +83,24 @@ namespace LibraryManagement.Services
                 return 2;
 
             _context.TacGia.Remove(tacGia);
-            await _context.SaveChangesAsync();
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                // Tác giả đã bị xóa bởi một yêu cầu khác.
+                _context.Entry(tacGia).State = EntityState.Detached;
+                return 0;
+            }
+            catch (DbUpdateException ex) when (
+                ex.InnerException is MySqlException { Number: LoiBanGhiDangDuocThamChieu })
+            {
+                // Tác giả vừa được gán cho đầu sách sau bước kiểm tra.
+                _context.Entry(tacGia).State = EntityState.Detached;
+                return 2;
+            }
 
             return 1;
         }

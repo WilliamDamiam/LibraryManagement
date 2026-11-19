@@ -7,7 +7,11 @@ manage({
     async fill(item) {
         const [categories, people] = await Promise.all([api('/api/theloai'), api('/api/tacgia')]);
         choices('maTheLoai', categories, 'maTheLoai', c => c.tenTheLoai, [item?.maTheLoai]);
-        choices('maTacGia', people, 'maTacGia', a => a.tenTacGia, item?.danhSachTacGia.map(a => a.maTacGia) || []);
+        choices(
+            'maTacGia', people, 'maTacGia',
+            tacGia => `${tacGia.tenTacGia} (#${tacGia.maTacGia})`,
+            item?.danhSachTacGia.map(tacGia => tacGia.maTacGia) || []
+        );
         byId('tenDauSach').value = item?.tenDauSach ?? '';
         byId('namXuatBan').value = item?.namXuatBan ?? '';
         byId('isbn').value = item?.isbn ?? '';
